@@ -35,8 +35,144 @@ vector<Player> generatePlayers(int count) {
 }
 
 // TEAMMATE 2: Heap Sort 
+void heapify(vector<Player>& players, int n, int i) {
+    int smallest = i;
+    int left = 2 * i + 1;
+    int right = 2 * i + 2;
 
+    if (left < n && ranksBefore(players[smallest], players[left])) {
+        smallest = left;
+    }
+
+    if (right < n && ranksBefore(players[smallest], players[right])) {
+        smallest = right;
+    }
+
+    if (smallest != i) {
+        swap(players[i], players[smallest]);
+        heapify(players, n, smallest);
+    }
+}
+
+void heapSort(vector<Player>& players) {
+    int n = players.size();
+
+    for (int i = n / 2 - 1; i >= 0; i--) {
+        heapify(players, n, i);
+    }
+
+    for (int i = n - 1; i > 0; i--) {
+        swap(players[0], players[i]);
+        heapify(players, i, 0);
+    }
+}
 // TEAMMATE 3: Merge Sort 
+void merge(vector<Player>& players, int left, int mid, int right) {
+    vector<Player> leftSide;
+    vector<Player> rightSide;
+
+    for (int i = left; i <= mid; i++) {
+        leftSide.push_back(players[i]);
+    }
+
+    for (int i = mid + 1; i <= right; i++) {
+        rightSide.push_back(players[i]);
+    }
+
+    int i = 0;
+    int j = 0;
+    int k = left;
+
+    while (i < leftSide.size() && j < rightSide.size()) {
+        if (ranksBefore(rightSide[j], leftSide[i])) {
+            players[k] = rightSide[j];
+            j++;
+        }
+        else {
+            players[k] = leftSide[i];
+            i++;
+        }
+        k++;
+    }
+
+    while (i < leftSide.size()) {
+        players[k] = leftSide[i];
+        i++;
+        k++;
+    }
+
+    while (j < rightSide.size()) {
+        players[k] = rightSide[j];
+        j++;
+        k++;
+    }
+}
+
+void mergeSortHelper(vector<Player>& players, int left, int right) {
+    if (left >= right) {
+        return;
+    }
+
+    int mid = left + (right - left) / 2;
+
+    mergeSortHelper(players, left, mid);
+    mergeSortHelper(players, mid + 1, right);
+
+    merge(players, left, mid, right);
+}
+
+void mergeSort(vector<Player>& players) {
+    mergeSortHelper(players, 0, (int)players.size() - 1);
+}
+
+void showPlayers(const vector<Player>& players, bool top) { /// Player Display
+    int n = players.size();
+    int start = 0;
+    int end = n;
+
+    if (n > 10) {
+        if (top) {
+            end = 10;
+        }
+        else {
+            start = n - 10;
+        }
+    }
+
+    for (int i = start; i < end; i++) {
+        cout << i + 1 << ". "
+            << players[i].name
+            << " | ID: " << players[i].id
+            << " | Score: " << players[i].score << endl;
+    }
+}
+
+bool isRankedCorrectly(const vector<Player>& players) { /// Leaderboard Check
+    for (int i = 1; i < players.size(); i++) {
+        if (ranksBefore(players[i], players[i - 1])) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+bool sameLeaderboard(const vector<Player>& a,  /// Same results check
+    const vector<Player>& b) {
+    if (a.size() != b.size()) {
+        return false;
+    }
+
+    for (int i = 0; i < a.size(); i++) {
+        if (a[i].id != b[i].id ||
+            a[i].score != b[i].score ||
+            a[i].name != b[i].name) {
+            return false;
+        }
+    }
+
+    return true;
+}
 
 // Benchmark BOTH algorithms every time menu options 1, 2 or 3 are selected.
 void runComparison(const vector<Player>& original, int choice) {
